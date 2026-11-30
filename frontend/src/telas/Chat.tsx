@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ondeRoda, provedoresDoChat } from "../adaptador";
+import { ondeRoda } from "../adaptador";
 import { ErroDoChat, enviarChat, listarModelos, listarPrompts, montarPedido, textoDaSkill, type MensagemDaConversa, type Prompt } from "../chat";
-import { Alert, Button, ChatMessage, EmptyState, ModelSelect, PageHeader, Panel, PromptBox, ProviderBar, Select, Skeleton, TextField, fmtInt, type ProviderLocation } from "../design-system";
+import { Alert, Button, ChatMessage, EmptyState, PageHeader, Panel, PromptBox, Select, Skeleton, TextField, fmtInt, type ProviderLocation } from "../design-system";
 
 /** Estimativa grosseira de tokens: cerca de quatro caracteres por token. */
 export function estimarTokens(texto: string): number {
@@ -43,7 +43,6 @@ function Mensagem({ mensagem, ondeDoBackend }: { mensagem: MensagemDaConversa; o
     <>
       <ChatMessage
         role="assistant"
-        author={mensagem.modelo}
         location={ondeRoda(mensagem.modelo) ?? ondeDoBackend}
         tokens={informados ? mensagem.tokens_entrada! + mensagem.tokens_saida! : null}
         tokensDetail={informados ? `${fmtInt(mensagem.tokens_entrada!)} de entrada · ${fmtInt(mensagem.tokens_saida!)} de saída` : undefined}
@@ -61,11 +60,9 @@ function Mensagem({ mensagem, ondeDoBackend }: { mensagem: MensagemDaConversa; o
  * desenham em qualquer estado, e o estado fica no `ChatDoModelo`.
  */
 export function TelaDoChat(props: PropsDaTelaDoChat) {
-  const { modelos, modelo, onModelo, sistema, onSistema, prompts, skill, onCarregarPrompt, mensagens, texto, enviando, erro, erroDeCarga, onTexto, onEnviar, onLimpar, ondeDoBackend } = props;
-  // Sem lista (backend fora do ar), o seletor mostra o modelo atual, se houver, e fica travado.
-  const provedores = provedoresDoChat(modelos.length > 0 ? modelos : modelo ? [modelo] : [], ondeDoBackend).map((provedor) =>
-    modelos.length > 0 ? provedor : { ...provedor, status: "offline" as const },
-  );
+  // A tela não mostra o nome do modelo: o chat usa o modelo padrão do backend, que o `.env` escolhe
+  // e pode não ser o dos experimentos.
+  const { sistema, onSistema, prompts, skill, onCarregarPrompt, mensagens, texto, enviando, erro, erroDeCarga, onTexto, onEnviar, onLimpar, ondeDoBackend } = props;
   const enviar = () => {
     if (!enviando && texto.trim().length > 0) {
       onEnviar();
@@ -78,25 +75,21 @@ export function TelaDoChat(props: PropsDaTelaDoChat) {
       <PageHeader
         eyebrow="Equipe"
         title="Chat com o modelo"
-        meta={<span className="body-sm sx-muted">Ferramenta da equipe para testar prompts e as skills dos agentes. Não grava no log de eventos e não entra na banca.</span>}
+        meta={
+          <span className="body-sm sx-muted">
+            Ferramenta da equipe para testar prompts e as skills dos agentes. Não grava no log de eventos e não entra na banca. O chat manda ao modelo o que
+            você escrever: não cole endereços reais.
+          </span>
+        }
       />
       {erroDeCarga && (
         <Alert tone="danger" title="Não foi possível carregar os modelos e as skills.">
           {erroDeCarga}
         </Alert>
       )}
-      <ProviderBar
-        providers={provedores}
-        selectedId={modelo}
-        onSelect={onModelo}
-        disabled={enviando}
-        note="O chat manda ao modelo o que você escrever: não cole endereços reais."
-      />
       <div className="sx-grid app-chat">
-        <Panel className="sx-span-4 app-preencher" eyebrow="Configuração" title="Modelo e prompt">
+        <Panel className="sx-span-4 app-preencher" eyebrow="Configuração" title="Prompt">
           <div className="sx-stack sx-stack--sm app-configuracao">
-            <span className="sx-eyebrow eyebrow">Modelo</span>
-            <ModelSelect providers={provedores} value={modelo} onChange={onModelo} disabled={enviando || modelos.length === 0} />
             <Select
               label="Carregar skill de agente"
               value=""
@@ -128,7 +121,7 @@ export function TelaDoChat(props: PropsDaTelaDoChat) {
         <Panel
           className="sx-span-8 app-preencher"
           eyebrow="Conversa"
-          title={`${titulo ?? "Sem skill"} · ${modelo || "sem modelo"}`}
+          title={titulo ?? "Sem skill"}
           actions={
             <Button variant="ghost" size="sm" icon="x" onClick={onLimpar} disabled={enviando || mensagens.length === 0}>
               Limpar conversa
@@ -159,7 +152,6 @@ export function TelaDoChat(props: PropsDaTelaDoChat) {
               disabled={enviando}
               tokens={texto ? estimarTokens(texto) : undefined}
               placeholder="Escreva a mensagem. Enter envia; Shift+Enter quebra a linha."
-              tools={<ModelSelect providers={provedores} value={modelo} onChange={onModelo} compact disabled={enviando || modelos.length === 0} />}
             />
           </div>
         </Panel>

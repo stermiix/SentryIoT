@@ -49,9 +49,7 @@ function Rodape({ modelo }: { modelo: ModeloDoBackend }) {
     ) : !modelo.online ? (
       "Backend do chat fora do ar"
     ) : modelo.nome ? (
-      <>
-        Modelo <span className="data-sm">{modelo.nome}</span>
-      </>
+      "Modelo local conectado"
     ) : (
       "Backend sem modelo configurado"
     );

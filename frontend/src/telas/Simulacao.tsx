@@ -327,7 +327,7 @@ export function TelaSimulacao({ replay, navegar, resultado = null, aoSimular, ul
                 }
               >
                 <p className="body-sm sx-muted app-nota">
-                  Configuração {agentes.configuracao}, modelo <span className="data-sm">{agentes.modelo || "não configurado"}</span>. Um incidente por vez,
+                  Configuração {agentes.configuracao}. Um incidente por vez,
                   na ordem em que abriram.
                 </p>
                 <ol className="app-fluxo app-simulacao-bloco">

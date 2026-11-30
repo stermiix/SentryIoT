@@ -426,8 +426,10 @@ describe("chat com o modelo", () => {
     expect(html).toMatch(/<textarea[^>]*disabled/);
   });
 
-  it("sem lista de modelos, o seletor fica sem opção", () => {
-    expect(texto(chat({ modelos: [], modelo: "" }))).toContain("Nenhum modelo");
+  it("não mostra o nome do modelo do backend, nem nas respostas", () => {
+    const tela = texto(chat({ modelos: ["modelo-do-env"], modelo: "modelo-do-env", mensagens: CONVERSA }));
+    expect(tela).not.toContain("modelo-do-env");
+    expect(tela).not.toContain("qwen3.8-27c");
   });
 
   it("a página do chat abre dentro da moldura, sem o controle do replay", () => {
@@ -550,7 +552,7 @@ describe("simulação", () => {
     expect(textoDaTela).toContain("227 janelas de 100 quadros, das quais 159 do trecho de treino ficaram de fora");
     expect(textoDaTela).not.toContain("inclui o trecho do pcap usado no treino");
     expect(textoDaTela).toContain("0 de 2 incidentes tratados");
-    expect(textoDaTela).toContain("qwen-teste");
+    expect(textoDaTela).not.toContain("qwen-teste");
     expect(textoDaTela).toContain("inc-0002");
     expect(textoDaTela).toContain("Na fila");
     expect(textoDaTela).toContain("Parar os agentes");
