@@ -296,6 +296,17 @@ function useModeloDoBackend(): ModeloDoBackend {
 
 const SEM_LOG: LogLido = { eventos: [], avisos: [] };
 
+/**
+ * O log de uma simulação sem o nome do modelo nas chamadas à IA. A simulação usa o modelo que o
+ * `.env` aponta, que pode não ser o dos experimentos; o lugar (`onde`) continua.
+ */
+function semNomeDoModelo(lido: LogLido): LogLido {
+  return {
+    ...lido,
+    eventos: lido.eventos.map((evento) => (evento.tipo === "llm_chamada" ? { ...evento, dados: { ...evento.dados, modelo: "" } } : evento)),
+  };
+}
+
 /** O log lido com os avisos da leitura e da reconstrução, como as telas os mostram. */
 function comAvisos(lido: LogLido): LogLido {
   return { eventos: lido.eventos, avisos: [...lido.avisos, ...agregar(lido.eventos).avisos] };
@@ -358,7 +369,7 @@ export default function App() {
         substituir(rotaNaExecucao(estado.current.rota, null));
       }
       // A última linha sem quebra pode estar no meio da gravação, porque os agentes escrevem no log.
-      setLogDaSimulacao(comAvisos(lerLog(resultado.eventos, { ignorarUltimaIncompleta: true })));
+      setLogDaSimulacao(comAvisos(semNomeDoModelo(lerLog(resultado.eventos, { ignorarUltimaIncompleta: true }))));
       setErro(null);
     },
     [substituir],
